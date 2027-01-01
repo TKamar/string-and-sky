@@ -1,0 +1,10 @@
+---
+import { CHALLENGES } from '../data/challenges.js';
+const { id } = Astro.props;
+---
+<section class="challenge" data-challenge={id}>
+  <h2 id="challenge">אתגר שמיעה</h2>
+  <p class="cintro">שלושה צלילים, שלוש בחירות. אין ציון, ואפשר לשמוע שוב כמה שרוצים.</p>
+  <div class="cbox" aria-live="polite"><p class="cstep"></p><button type="button" class="go chear">השמע</button><p class="cq"></p><div class="copts"></div><div class="cwhy" hidden><p></p><button type="button" class="go cnext">הבא</button></div></div>
+  <script type="application/json" set:html={JSON.stringify(CHALLENGES[id]).replace(/</g, '\\u003c')} />
+</section>

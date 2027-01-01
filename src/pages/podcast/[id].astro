@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { EPISODES } from '../../lib/episodes.js';
+import { url, idLabel } from '../../lib/site.js';
+export const getStaticPaths = () => EPISODES.map((e, i) => ({ params: { id: e.id }, props: { e, next: EPISODES[i + 1] } }));
+const { e, next } = Astro.props;
+---
+<Base title={e.title} description={e.about}>
+  <div class="wrap page">
+    <p class="crumb"><a href={url('/podcast/')}>הפודקאסט</a><span>{e.id === 'intro' ? 'פתיחה' : idLabel(e.id)}, {e.minutes} דקות</span></p>
+    <h1>{e.title}</h1>
+    <p class="lead">{e.about}</p>
+    <div class="row"><button type="button" class="go" data-play={e.id}>נגן או השהה</button>{e.id !== 'intro' && <a class="btn" href={url(`/learn/${e.id}/`)}>לשיעור</a>}</div>
+    <p class="dim">הקישו על שורה כדי להתחיל ממנה.</p>
+    <div class="transcript" data-transcript={e.id}>{e.lines.map((x) => x.h ? <h2>{x.h}</h2> : x.t ? <p data-line tabindex="0" role="button">{x.t}</p> : <p class="snd" data-line tabindex="0" role="button"><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M1 9c2-10 4-10 6 0s4 10 6 0 4-10 6 0 4 10 6 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>{x.l}</p>)}</div>
+    {next && <p><a class="next" href={url(`/podcast/${next.id}/`)}><small>הפרק הבא</small><b>{next.title}</b></a></p>}
+  </div>
+</Base>

@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import G from '../data/glossary.json';
+import { url, idLabel } from '../lib/site.js';
+---
+<Base title="מילון" description="המונחים של המדריך בעברית פשוטה, עם דוגמאות צליל.">
+  <div class="wrap page">
+    <h1>מילון</h1><p class="lead">{G.length} מונחים. ברוב המונחים אפשר גם לשמוע את הפירוש.</p>
+    <label class="filter">סינון<input type="search" data-filter placeholder="הקלידו מונח" /></label>
+    <dl class="gloss">{G.map((g) => <div data-row><dt>{g.t}</dt><dd><p>{g.d}</p><div class="row">{g.s && <button type="button" data-sound={g.s}>השמע</button>}<a href={url(`/learn/${g.l}/`)}>{idLabel(g.l)}</a></div></dd></div>)}</dl>
+  </div>
+</Base>

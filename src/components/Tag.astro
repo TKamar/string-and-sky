@@ -1,0 +1,5 @@
+---
+const T = { proven: 'מוכח', analogy: 'אנלוגיה', belief: 'אמונה' };
+const { k } = Astro.props;
+---
+<span class={`tag ${k}`}>{T[k]}</span>

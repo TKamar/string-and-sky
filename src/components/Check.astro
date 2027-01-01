@@ -1,0 +1,5 @@
+---
+const { q } = Astro.props;
+---
+<details class="check" data-check><summary><span>{q}</span></summary><div class="answer"><slot />
+<div class="row grade" data-grade><button type="button" data-g="1">ידעתי</button><button type="button" data-g="0">עוד לא</button></div></div></details>

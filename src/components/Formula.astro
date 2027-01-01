@@ -1,0 +1,5 @@
+---
+import katex from 'katex';
+const html = katex.renderToString(Astro.props.tex, { displayMode: true, output: 'mathml', throwOnError: true });
+---
+<div class="formula" dir="ltr" tabindex="0" role="group" aria-label="נוסחה" set:html={html} />

@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Check from '../components/Check.astro';
+import Q from '../data/quiz.json';
+import { url } from '../lib/site.js';
+---
+<Base title="מבחן מעורב" description="עשר שאלות שמערבבות את כל היחידות, עם תשובות ופרויקט סיום.">
+  <div class="wrap page narrow">
+    <h1>מבחן מעורב</h1>
+    <p class="lead">השאלות מערבבות נושאים בכוונה. כתבו תשובה לפני שפותחים, וחזרו על המבחן אחרי חודש.</p>
+    <div data-mixed>{Q.map((x) => <Check q={x.q}><p>{x.a}</p></Check>)}</div>
+    <p class="score" data-mixed-out aria-live="polite"></p>
+    <h2>פרויקט הסיום</h2>
+    <p>הלחינו יצירה שמבוססת על תופעה אחת <a href={url('/learn/u8/')}>מיחידה 8</a>. צרפו אליה עמוד שמסביר מה בא מהנתונים, מה בחרתם אתם, ואיפה האנלוגיה נגמרת.</p>
+    <p>לחזרה יומית קצרה יש <a href={url('/lab/#cards')}>כרטיסיות</a>, שחוזרות אליכם אחרי יום, שבוע וחודש.</p>
+  </div>
+</Base>

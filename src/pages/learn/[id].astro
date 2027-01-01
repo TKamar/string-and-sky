@@ -1,0 +1,58 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Rosette from '../../components/Rosette.astro';
+import Try from '../../components/Try.astro';
+import Practice from '../../components/Practice.astro';
+import Bridge from '../../components/Bridge.astro';
+import Check from '../../components/Check.astro';
+import Tag from '../../components/Tag.astro';
+import Formula from '../../components/Formula.astro';
+import Fig from '../../components/Fig.astro';
+import Lab from '../../components/Lab.astro';
+import Challenge from '../../components/Challenge.astro';
+import Ltr from '../../components/Ltr.astro';
+import Video from '../../components/Video.astro';
+import Table from '../../components/Table.astro';
+import G from '../../data/glossary.json';
+import { url, label, idLabel } from '../../lib/site.js';
+import { EPISODES } from '../../lib/episodes.js';
+export async function getStaticPaths() {
+  const all = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({ params: { id: entry.data.id }, props: { entry, prev: all[i - 1]?.data, next: all[i + 1]?.data } }));
+}
+const { entry, prev, next } = Astro.props, d = entry.data;
+const { Content, headings } = await render(entry);
+const ep = EPISODES.find((e) => e.id === d.id);
+const [a, b] = d.ratio, low = 220, up = a === b ? low : low * (Math.max(a, b) / Math.min(a, b));
+const fold = (f) => { while (f > low * 2.01) f /= 2; return +f.toFixed(2); };
+const tone = `hz ${low} ${fold(up)} ${low}+${fold(up)} /.8`;
+const terms = G.filter((g) => g.l !== d.id);
+const names = Object.fromEntries((await getCollection('lessons')).map((l) => [l.data.id, l.data.title]));
+---
+<Base title={`${label(d)}: ${d.title}`} description={d.simple} head="blue">
+  <header class="lhead"><div class="wrap">
+    <div><p class="crumb">{label(d)}<span>{d.minutes} דקות ביום</span></p>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.simple}</p>
+      <div class="row"><button type="button" class="go play" data-play={d.id}>{`האזינו לפרק, ${ep.minutes} דקות`}</button><a class="btn line" href={url(`/podcast/${d.id}/`)}>תמליל</a></div>
+      {d.needs.length > 0 && <p class="needs">כדאי לדעת קודם: {d.needs.map((n, i) => <>{i > 0 && ', '}<a href={url(`/learn/${n}/`)} title={names[n]}>{idLabel(n)}</a></>)}</p>}
+    </div>
+    <div class="emblem" data-emblem><Rosette ratio={d.ratio} size={300} name={`r-${d.id}`} /></div>
+  </div></header>
+  <div class="lesson wrap">
+    <aside class="rail" aria-label="בשיעור הזה"><div class="string"></div><ol>{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}<li><a href="#challenge">אתגר שמיעה</a></li></ol></aside>
+    <div class="modebar"><button type="button" data-steps aria-pressed="false">לימוד צעד־צעד</button><span>חלק אחד בכל פעם על המסך</span></div>
+    <article class="prose" data-article={d.id}>
+      <Content components={{ Try, Practice, Bridge, Check, Tag, Formula, Fig, Lab, Video, Ltr, table: Table }} />
+      <Challenge id={d.id} />
+      {d.goalMusic && <section class="goals"><h2>עוברים הלאה כש…</h2><ul><li><b>בידיים:</b> אתם יודעים {d.goalMusic}.</li><li><b>בראש:</b> אתם יודעים {d.goalMind}.</li></ul></section>}
+      <div class="end"><button type="button" class="go" data-finish aria-pressed="false">סיימתי את השיעור</button>
+      {next ? <a class="next" href={url(`/learn/${next.id}/`)}><small>הבא, {label(next)}</small><b>{next.title}</b></a> : <a class="next" href={url('/quiz/')}><small>נשאר</small><b>המבחן המעורב ופרויקט הסיום</b></a>}
+      {prev && <a class="prev" href={url(`/learn/${prev.id}/`)}>{`הקודם: ${prev.title}`}</a>}</div>
+    </article>
+  </div>
+  <dialog id="done" closedby="any" aria-label="השיעור הושלם" data-tone={tone}><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="" fill="none" stroke="currentColor" stroke-width=".6" stroke-linecap="round" /></svg><h2>השיעור הושלם</h2><p class="dcount"></p><p class="dr">זה הסמל של השיעור, היחס <span dir="ltr">{`${Math.max(a, b)}:${Math.min(a, b)}`}</span>, וכך הוא נשמע.</p><form method="dialog" class="row">{next ? <a class="btn go" href={url(`/learn/${next.id}/`)}>לשיעור הבא</a> : <a class="btn go" href={url('/quiz/')}>למבחן המעורב</a>}<button value="close">להישאר כאן</button></form></dialog>
+  <div class="stepbar" hidden><div class="wrap"><button type="button" data-sprev>הקודם</button><div class="sdots" aria-hidden="true"></div><span data-slabel class="sr" aria-live="polite"></span><button type="button" class="go" data-snext>הבא</button></div></div>
+  <script type="application/json" id="terms" set:html={JSON.stringify(terms).replace(/</g, '\\u003c')} />
+</Base>

@@ -1,0 +1,4 @@
+---
+import { url } from '../lib/site.js';
+---
+<figure class="fig video"><figcaption><b>{Astro.props.title}</b><span>{Astro.props.note}</span></figcaption><video controls preload="none" playsinline poster={url(`/${Astro.props.src}.jpg`)} src={url(`/${Astro.props.src}.mp4`)}></video></figure>

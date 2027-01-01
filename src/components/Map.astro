@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import Rosette from './Rosette.astro';
+import { url, label } from '../lib/site.js';
+const all = (await getCollection('lessons')).map((l) => l.data).sort((a, b) => a.order - b.order);
+const H = Astro.props.level ?? 'h3', T = H;
+---
+{[['prep', 'הכנה', 'לומדים מאפס. מי שכבר מנגן יכול לדלג.'], ['unit', 'הדרך', 'יחידה בשבוע, מצליל אחד ועד כוכבי הלכת.']].map(([k, t, d]) => (
+  <section class="map">
+    <div class="maphead"><T>{t}</T><p>{d}</p></div>
+    <ol>{all.filter((l) => l.kind === k).map((l) => (
+      <li data-lesson={l.id}><a href={url(`/learn/${l.id}/`)}><span class="disc"><Rosette ratio={l.ratio} size={132} name={`r-${l.id}`} /></span><span class="mt"><small>{label(l)}</small><b>{l.title}</b></span></a></li>
+    ))}</ol>
+  </section>
+))}

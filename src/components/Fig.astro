@@ -1,0 +1,5 @@
+---
+import { FIGS } from '../lib/figs.js';
+const f = FIGS[Astro.props.name];
+---
+<figure class="fig"><figcaption><b>{f.title}</b>{f.note && <span>{f.note}</span>}</figcaption><Fragment set:html={f.svg()} /></figure>

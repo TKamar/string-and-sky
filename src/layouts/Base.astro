@@ -1,0 +1,66 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { getCollection } from 'astro:content';
+import '../styles/global.css';
+import heb from '../assets/fonts/karantina-hebrew-700-normal.woff2?url';
+import body from '../assets/fonts/assistant-hebrew-wght-normal.woff2?url';
+import { url } from '../lib/site.js';
+import brand from '../data/brand.json';
+const { title, description, head = 'white' } = Astro.props;
+const total = (await getCollection('lessons')).length;
+const full = title === brand.name ? `${brand.name}: ${brand.tagline}` : `${title} | ${brand.name}`;
+const path = Astro.url.pathname;
+const NAV = [['/learn/', 'שיעורים'], ['/lab/', 'מעבדה'], ['/podcast/', 'פודקאסט'], ['/plan/', 'תוכנית'], ['/quiz/', 'מבחן'], ['/glossary/', 'מילון']];
+const here = (p) => path.startsWith(url(p));
+const share = new URL(url('/share.png'), Astro.site);
+---
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#1d33c9" />
+  <meta property="og:title" content={full} /><meta property="og:description" content={description} /><meta property="og:image" content={share} /><meta property="og:locale" content="he_IL" /><meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href={new URL(path, Astro.site)} />
+  <link rel="icon" href={url('/icon.svg')} type="image/svg+xml" /><link rel="apple-touch-icon" href={url('/icon-180.png')} />
+  <link rel="manifest" href={url('/manifest.webmanifest')} />
+  <link rel="preload" href={heb} as="font" type="font/woff2" crossorigin /><link rel="preload" href={body} as="font" type="font/woff2" crossorigin />
+  <script is:inline>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+  <ClientRouter />
+</head>
+<body data-total={total}>
+  <a class="skiplink" href="#content">דילוג לתוכן</a>
+  <header class={`site ${head}`}>
+    <div class="wrap">
+      <a class="logo" href={url('/')}>{brand.name}</a>
+      <nav class="links" aria-label="ראשי">{NAV.map(([p, l]) => <a href={url(p)} aria-current={here(p) ? 'page' : undefined}>{l}</a>)}</nav>
+      <div class="tools">
+        <button type="button" data-search aria-label="חיפוש"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
+        <button type="button" data-theme-toggle aria-label="מצב בהיר או כהה"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" /></svg></button>
+        <button type="button" class="menubtn" popovertarget="menu" aria-label="תפריט"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></button>
+      </div>
+    </div>
+  </header>
+  <div id="menu" popover><button type="button" class="close" popovertarget="menu" popovertargetaction="hide" aria-label="סגירה">×</button><nav aria-label="תפריט">{[['/', 'דף הבית'], ['/start/', 'מאיפה מתחילים'], ...NAV, ['/sources/', 'מקורות']].map(([p, l]) => <a href={url(p)}>{l}</a>)}</nav></div>
+  <main id="content"><slot /></main>
+  <footer class="site"><div class="wrap">
+    <p><a class="logo" href={url('/')}>{brand.name}</a></p>
+    <p>מדריך חופשי ללימוד מוזיקה, מספרים ויקום. ההתקדמות שלכם נשמרת רק בדפדפן הזה. מוזיקה אינה תחליף לטיפול רפואי.</p>
+    <p class="flinks"><a href={url('/start/')}>מאיפה מתחילים</a><a href={url('/sources/')}>מקורות</a><a href={url('/glossary/')}>מילון</a></p>
+  </div></footer>
+
+  <dialog id="search" aria-label="חיפוש באתר" closedby="any"><form method="dialog"><label for="sq">חיפוש בכל האתר</label><div class="row"><input id="sq" type="search" autocomplete="off" placeholder="למשל: קווינטה" /><button value="close">סגירה</button></div></form><ul></ul></dialog>
+  <div id="define" popover role="dialog" aria-label="הסבר למונח"><strong></strong><p></p><div class="row"><button type="button" class="go" data-sound="">השמע</button><a href="#">שיעור</a><button type="button" popovertarget="define" popovertargetaction="hide">סגירה</button></div></div>
+
+  <section id="player" aria-label="נגן הפודקאסט" hidden transition:persist>
+    <input class="pr" type="range" min="0" max="1" value="0" aria-label="מיקום בפרק" />
+    <div class="wrap"><button type="button" class="pp" aria-label="נגן"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path class="a" d="M8 5v14l11-7z" /><path class="b" d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg></button>
+      <div class="pm"><a class="pt" href="#"></a><p class="pl"></p></div>
+      <div class="pc"><button type="button" class="pb" aria-label="קטע קודם">הקודם</button><button type="button" class="pf" aria-label="קטע הבא">הבא</button><button type="button" class="ps" aria-label="מהירות">רגיל</button><button type="button" class="px" aria-label="סגירת הנגן">×</button></div></div>
+    <p class="pn wrap" hidden>במכשיר הזה אין קול בעברית, ולכן התמליל מתקדם לבד עם דוגמאות הצליל.</p>
+  </section>
+  <script>import '../lib/app.js';</script>
+</body>
+</html>

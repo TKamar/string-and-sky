@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { url, label } from '../lib/site.js';
+const units = (await getCollection('lessons')).map((l) => l.data).filter((l) => l.kind === 'unit').sort((a, b) => a.num - b.num);
+const PREP = [['א', ['p1', 'p2'], 'למצוא כל צליל לבן בפסנתר או במיתר אחד בגיטרה, בלי לספור מההתחלה'], ['ב', ['p3', 'p4'], 'לשמור שמיניות בטמפו 60 במשך דקה, ולקרוא סימן של אקורד'], ['ג', ['p5', 'p6'], 'לנגן את C, G, Am ו־Em, ולהסביר מה זה יחס 3:2']];
+---
+<Base title="תוכנית תרגול" description="3 שבועות הכנה ו־12 שבועות לימוד, חצי שעה ביום, עם יעד מוזיקלי ויעד בהבנה לכל שבוע.">
+  <div class="wrap page narrow">
+    <h1>תוכנית תרגול</h1>
+    <p class="lead">3 שבועות הכנה ו־12 שבועות לימוד. חצי שעה ביום, חמישה ימים בשבוע. מי שיש לו רק עשר דקות יעשה את החזרה ואת תרגול השמיעה.</p>
+    <h2>חצי שעה אחת</h2>
+    <ol class="half"><li style="--m:5"><b>5 דקות</b><span><a href={url('/lab/#cards')}>חזרה מהזיכרון</a>, בלי לפתוח את המדריך</span></li><li style="--m:10"><b>10 דקות</b><span><a href={url('/lab/#ear')}>שמיעה</a>: זיהוי מרווחים, אקורדים או מקצבים</span></li><li style="--m:10"><b>10 דקות</b><span>נגינה: התרגול של היחידה, לאט ועם הקלטה</span></li><li style="--m:5"><b>5 דקות</b><span>מחברת: משפט אחד על הגשר, והתווית שלו</span></li></ol>
+    <h2>שבועות ההכנה</h2>
+    <p>מי שעבר את <a href={url('/start/')}>שאלון הדילוג</a> מתחיל ישר בשבוע 1.</p>
+    <ul class="weeks">{PREP.map(([n, ids, g]) => <li><label><input type="checkbox" data-week={`p${n}`} /><b>{`שבוע ${n}`}</b></label><div><p>{ids.map((x, i) => <>{i > 0 && ', '}<a href={url(`/learn/${x}/`)}>{`הכנה ${x[1]}`}</a></>)}</p><p>{g}</p></div></li>)}</ul>
+    <h2>שבועות הלימוד</h2>
+    <p>עוברים ליחידה הבאה כשעומדים בשני היעדים. אם לא, נשארים עוד שבוע.</p>
+    <ul class="weeks">{units.map((u) => <li><label><input type="checkbox" data-week={u.id} /><b>{`שבוע ${u.num}`}</b></label><div><p><a href={url(`/learn/${u.id}/`)}>{u.title}</a></p><p>{`בידיים: ${u.goalMusic}.`}</p><p>{`בראש: ${u.goalMind}.`}</p></div></li>)}
+      <li><label><input type="checkbox" data-week="u12" /><b>שבוע 12</b></label><div><p><a href={url('/quiz/')}>סיכום: המבחן המעורב ופרויקט הסיום</a></p><p>בידיים: לנגן יצירה מקורית של 2 עד 3 דקות.</p><p>בראש: ללמד אדם אחר יחידה אחת בעל פה.</p></div></li></ul>
+  </div>
+</Base>

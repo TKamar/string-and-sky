@@ -1,0 +1,13 @@
+---
+import '../styles/lab.css';
+const { ids = [], title = 'נסו בעצמכם' } = Astro.props;
+---
+<section class="lab" data-lab={ids.join(',')} aria-label="מעבדת הצליל">
+  <header class="labhead"><div class="wrap"><strong>{title}</strong><label class="vol">עוצמת האתר<input type="range" id="vol" min="0" max="100" value="45" /></label></div><nav id="nav" aria-label="ניסויים"></nav></header>
+  <div id="stage"><div class="wrap"><canvas id="cv" role="img" aria-label=""></canvas><div id="read"></div><button id="stop" hidden>עצור צליל</button></div></div>
+  <div class="wrap" id="main"><p>המעבדה נטענת. היא צריכה JavaScript פעיל בדפדפן.</p></div>
+  <section id="lesson" aria-label="שיעור מודרך" hidden><div class="wrap">
+    <progress id="lp" value="0" max="1"></progress><p id="lt" aria-live="polite"></p>
+    <div class="row"><button class="go" id="ln">הבא</button><button id="lv" aria-pressed="false">קול</button><button id="lx">סגור</button><span id="ls"></span></div>
+  </div></section>
+</section>
