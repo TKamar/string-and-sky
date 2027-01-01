@@ -7,7 +7,7 @@ import { url, idLabel } from '../../lib/site.js';
   <div class="wrap page">
     <h1>הפודקאסט</h1>
     <p class="lead">פרק קצר לכל שיעור. אפשר להקשיב לפני השיעור, כדי לקבל תמונה, או אחריו, כדי לחזור.</p>
-    <p class="dim">הקריינות מופקת בקול העברי של המכשיר שלכם, ולכן הדף צריך להישאר פתוח והמסך דלוק. אפשר להמשיך לגלוש באתר בזמן ההאזנה.</p>
+    <p class="dim">אפשר להמשיך לגלוש באתר בזמן ההאזנה, וגם לנעול את המסך. הקריינות נוצרה בקול מלאכותי, והכלים הם הקלטות של פסנתר וגיטרה אמיתיים.</p>
     <ol class="eps">{EPISODES.map((e) => (
       <li data-heard={e.id}><button type="button" class="pbtn" data-play={e.id} aria-label={`השמע: ${e.title}`}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="a" d="M8 5v14l11-7z" /><path class="b" d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg></button>
         <div><small>{e.id === 'intro' ? 'פתיחה' : idLabel(e.id)}, {e.minutes} דקות</small><h2><a href={url(`/podcast/${e.id}/`)}>{e.title}</a></h2><p>{e.about}</p></div></li>

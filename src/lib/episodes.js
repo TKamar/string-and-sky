@@ -1,6 +1,7 @@
 /* Podcast scripts are plain text files: "# title", "> summary", "== chapter", spoken lines,
    and sound examples written as [[spec | label]]. */
 import brand from '../data/brand.json';
+import AUDIO from '../data/audio.json';
 
 const files = import.meta.glob('../content/episodes/*.txt', { query: '?raw', import: 'default', eager: true });
 const ORDER = ['intro', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10', 'u11'];
@@ -15,7 +16,8 @@ function parse(id, text) {
     else ep.lines.push({ t: l });
   }
   const words = ep.lines.reduce((a, x) => a + (x.t ? x.t.split(' ').length : 0), 0), snd = ep.lines.filter((x) => x.s).length;
-  ep.minutes = Math.max(2, Math.round(words / 125 + snd * 0.085));
+  if (AUDIO[id] && AUDIO[id].c.length === ep.lines.filter((x) => !x.h).length) ep.audio = AUDIO[id]; // recorded, and still matching the script
+  ep.minutes = ep.audio ? Math.max(1, Math.round(ep.audio.d / 60)) : Math.max(2, Math.round(words / 125 + snd * 0.085));
   return ep;
 }
 export const EPISODES = ORDER.map((id) => parse(id, files[`../content/episodes/${id}.txt`]));

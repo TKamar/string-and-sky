@@ -1,7 +1,46 @@
-/* A struck piano string and a plucked guitar string, computed from scratch. No samples.
-   ins: 'p' or 'g'. m: MIDI note number. Play the buffer at buffer.rate to be in tune. */
-const TAU = Math.PI * 2;
-export function stringBuffer(ctx, ins, m) {
+/* Real instruments. Short recordings of a grand piano and an acoustic guitar, one for every
+   third semitone, retuned on the fly with the measured tuning in samples.json.
+   Until they arrive, a computed string stands in, so a first tap is never silent. */
+import TUNE from '../data/samples.json';
+import { url } from './site.js';
+
+const TAU = Math.PI * 2, store = { p: new Map(), g: new Map() }, want = {}, synth = {};
+const FOLDER = { p: 'piano', g: 'guitar' };
+const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+
+/* fetch and decode one instrument, once */
+export function load(ctx, ins) {
+  return (want[ins] ||= Promise.all(Object.keys(TUNE[FOLDER[ins]]).map(async (m) => {
+    try {
+      const r = await fetch(url(`/audio/${FOLDER[ins]}/${m}.mp3`)); if (!r.ok) return;
+      const b = await ctx.decodeAudioData(await r.arrayBuffer()), d = b.getChannelData(0); let k = 0;
+      while (k < d.length && Math.abs(d[k]) < 0.012) k++; // mp3 files start with a little silence
+      store[ins].set(+m, { buffer: b, from: Math.max(0, k / b.sampleRate - 0.002), f: hz(+m) * 2 ** (TUNE[FOLDER[ins]][m] / 1200) });
+    } catch {}
+  })));
+}
+export const ready = (ins) => store[ins].size > 0;
+
+/* what to play for an exact frequency. near: choose the recording by this frequency instead,
+   so that two notes of one interval can share a recording and keep an exact ratio. */
+export function voice(ctx, ins, f, near = f) {
+  let best = null;
+  let dist = 9; // the recordings of 69 and 78 die out quickly, so a neighbour stands in for them
+  for (const [m, s] of store[ins]) { const d = Math.abs(Math.log(s.f / near)) + (ins === 'p' && (m === 69 || m === 78) ? 0.18 : 0); if (d < dist) { dist = d; best = s; } }
+  if (best) return { buffer: best.buffer, rate: f / best.f, from: best.from };
+  const m = Math.round(69 + 12 * Math.log2(f / 440)), b = (synth[ins + m] ||= stringBuffer(ctx, ins, m));
+  return { buffer: b, rate: (b.rate * f) / hz(m), from: 0 };
+}
+
+/* a small warm room, shared by everything that plays */
+export function room(ctx, wet = 0.16) {
+  const inp = ctx.createGain(), out = ctx.createGain(), c = ctx.createConvolver(), w = ctx.createGain(), n = Math.floor(ctx.sampleRate * 1.5), b = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let z = 0; for (let i = 0; i < n; i++) { const t = i / n, k = 0.25 + 0.6 * t; z = z * k + (Math.random() * 2 - 1) * (1 - k); d[i] = z * (1 - t) ** 3.2 * (i < ctx.sampleRate * 0.012 ? 0 : 1); } }
+  c.buffer = b; w.gain.value = wet * 3; inp.connect(out); inp.connect(c).connect(w).connect(out); return { inp, out };
+}
+
+/* the stand-in: a struck or plucked string, computed from scratch. Play at buffer.rate. */
+function stringBuffer(ctx, ins, m) {
   const sr = ctx.sampleRate, f = 440 * 2 ** ((m - 69) / 12), N = Math.floor(sr * 2.6);
   const b = ctx.createBuffer(1, N, sr), d = b.getChannelData(0);
   b.rate = 1;

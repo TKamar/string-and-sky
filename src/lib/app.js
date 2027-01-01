@@ -2,6 +2,7 @@ import { progress, save } from './progress.js';
 import { url } from './site.js';
 import * as player from './player.js';
 import { play as sound } from './sound.js';
+import { sky, relight } from './sky.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 let mounted = [];
@@ -19,16 +20,19 @@ function paintProgress() {
   const P = progress(), total = +document.body.dataset.total;
   $$('[data-lesson]').forEach((e) => e.classList.toggle('done', !!P.done[e.dataset.lesson]));
   $$('[data-heard]').forEach((e) => e.classList.toggle('done', !!P.ep[e.dataset.heard]?.done));
-  const n = Object.keys(P.done).length;
+  const n = Object.keys(P.done).filter((k) => !k.includes('-')).length;
   $$('[data-count]').forEach((e) => (e.textContent = n ? `סיימתם ${n} מתוך ${total} שיעורים` : ''));
   $$('[data-resume]').forEach((a) => { const order = JSON.parse(a.dataset.resume), next = order.find((x) => !P.done[x.id]); if (n || P.last) { const at = next || order[0]; a.href = url(`/learn/${at.id}/`); a.textContent = `ממשיכים: ${at.label}`; } });
+  $$('[data-resume-play]').forEach((a) => { const i = P.ins; if (!i) return; let k = 1; while (k < 20 && P.done[`play-${i}-${k}`]) k++; a.href = url(`/play/${i}/${k}/`); a.textContent = `ממשיכים ב${i === 'piano' ? 'פסנתר' : 'גיטרה'}: צעד ${k}`; });
   $$('[data-week]').forEach((e) => { e.checked = !!P.weeks[e.dataset.week]; });
+  $$('[data-count-play]').forEach((e) => { const k = Object.keys(P.done).filter((x) => x.startsWith(`play-${e.dataset.countPlay}-`)).length; e.textContent = k ? `סיימתם ${k} מתוך 20 צעדים` : ''; });
+  $$('[data-next-step]').forEach((a) => { const i = a.dataset.nextStep; let k = 1; while (k < 20 && P.done[`play-${i}-${k}`]) k++; a.href = url(`/play/${i}/${k}/`); a.textContent = k > 1 ? `ממשיכים: צעד ${k}` : 'לצעד הראשון'; });
 }
 
 /* ---------- lesson page ---------- */
 function lesson() {
   const art = $('[data-article]'); if (!art) return; const id = art.dataset.article;
-  save((P) => (P.last = id));
+  save((P) => { if (!id.includes('-')) P.last = id; });
   $$('[data-practice] li', art).forEach((li, k) => {
     const key = `${id}-${k}`, b = document.createElement('button'); b.type = 'button'; b.className = 'tick'; b.setAttribute('aria-label', 'סימון תרגיל שבוצע');
     const paint = () => { const on = !!progress().tick[key]; b.setAttribute('aria-pressed', on); li.classList.toggle('on', on); };
@@ -38,7 +42,7 @@ function lesson() {
     const key = `${id}-${k}`, paint = () => $$('[data-g]', d).forEach((b) => b.setAttribute('aria-pressed', String(progress().check[key]) === b.dataset.g));
     $$('[data-g]', d).forEach((b) => (b.onclick = () => { save((P) => (P.check[key] = +b.dataset.g)); paint(); })); paint();
   });
-  const fin = $('[data-finish]'); if (fin) { const paint = () => { const on = !!progress().done[id]; fin.setAttribute('aria-pressed', on); fin.textContent = on ? 'השיעור הושלם' : 'סיימתי את השיעור'; }; fin.onclick = () => { save((P) => { if (P.done[id]) delete P.done[id]; else P.done[id] = Date.now(); }); paint(); if (progress().done[id]) celebrate(); }; paint(); }
+  const fin = $('[data-finish]'); if (fin) { const paint = () => { const on = !!progress().done[id]; fin.setAttribute('aria-pressed', on); fin.textContent = on ? 'הושלם' : fin.dataset.finish || 'סיימתי את השיעור'; }; fin.onclick = () => { save((P) => { if (P.done[id]) delete P.done[id]; else P.done[id] = Date.now(); }); paint(); relight(); if (progress().done[id]) celebrate(); }; paint(); }
   terms(art); challenge(art); steps(art);
 }
 
@@ -70,10 +74,10 @@ function challenge(art) {
 function steps(art) {
   const btn = $('[data-steps]'), bar = $('.stepbar'), dots = $('.sdots', bar), label = $('[data-slabel]', bar), prev = $('[data-sprev]', bar), next = $('[data-snext]', bar);
   const parts = []; let cur = null;
-  [...art.children].forEach((e) => { const own = e.matches('.try,.lab,.challenge,.goals,.end'); if (e.matches('h2') || own || !cur) { if (!(e.matches('.end') && cur)) { cur = []; parts.push(cur); } } cur.push(e); });
+  [...art.children].forEach((e) => { const own = e.matches('.try,.lab,.challenge,.goals,.end,.trainer'); if (e.matches('h2,.part') || own || !cur) { if (!(e.matches('.end') && cur)) { cur = []; parts.push(cur); } } cur.push(e); });
   let i = 0, on = false; dots.innerHTML = parts.map(() => '<i></i>').join('');
   function paint(scroll) {
-    document.body.classList.toggle('stepping', on); bar.hidden = !on; btn.setAttribute('aria-pressed', on); parts.forEach((p, k) => p.forEach((e) => e.classList.toggle('offstep', on && k !== i)));
+    document.body.classList.toggle('stepping', on); document.body.classList.toggle('laststep', on && i === parts.length - 1); bar.hidden = !on; btn.setAttribute('aria-pressed', on); parts.forEach((p, k) => p.forEach((e) => e.classList.toggle('offstep', on && k !== i)));
     if (!on) return; $$('i', dots).forEach((d, k) => { d.className = k < i ? 'was' : k === i ? 'now' : ''; }); prev.disabled = i === 0; next.hidden = i === parts.length - 1;
     label.textContent = `חלק ${i + 1} מתוך ${parts.length}`; if (scroll) { const y = art.getBoundingClientRect().top + scrollY - 16; scrollTo({ top: y, behavior: 'instant' }); }
   }
@@ -87,7 +91,7 @@ function steps(art) {
 /* the lesson's own figure draws itself, line by line, with its interval */
 function celebrate() {
   const box = $('#done'), src = $('[data-emblem] svg path'); if (!box || !src) return; const segs = src.getAttribute('d').split('M').filter(Boolean), p = $('path', box), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const P = progress(), n = Object.keys(P.done).length, total = +document.body.dataset.total; $('.dcount', box).textContent = n === total ? 'סיימתם את כל הדרך.' : `${n} מתוך ${total} שיעורים.`;
+  const P = progress(), pre = box.dataset.track ? `play-${box.dataset.track}-` : null, n = Object.keys(P.done).filter((k) => (pre ? k.startsWith(pre) : !k.includes('-'))).length, total = pre ? 20 : +document.body.dataset.total; $('.dcount', box).textContent = n === total ? 'סיימתם את כל הדרך.' : `${n} מתוך ${total} ${pre ? 'צעדים' : 'שיעורים'}.`;
   box.showModal(); sound(box.dataset.tone, 'page'); if (calm) { p.setAttribute('d', src.getAttribute('d')); return; }
   const t0 = performance.now(), D = 2600; (function draw(now) { if (!box.open) return; const u = Math.min(1, (now - t0) / D), k = Math.round(segs.length * (1 - (1 - u) ** 2)); p.setAttribute('d', segs.slice(0, k).map((x) => 'M' + x).join('')); if (u < 1) requestAnimationFrame(draw); })(t0);
 }
@@ -168,11 +172,15 @@ document.addEventListener('progress', paintProgress);
 document.addEventListener('change', (e) => { const w = e.target.dataset?.week; if (w) save((P) => { if (e.target.checked) P.weeks[w] = 1; else delete P.weeks[w]; }); });
 
 document.addEventListener('astro:page-load', async () => {
+  sky();
   paintTheme(); player.bind(); paintProgress(); lesson(); skipQuiz(); mixed(); transcript();
   const filter = $('[data-filter]'); if (filter) filter.oninput = () => { const k = clean(filter.value); $$('[data-row]').forEach((r) => (r.hidden = !clean(r.textContent).includes(k))); };
   const hero = $('[data-hero]'); if (hero) { const { createHero } = await import('./hero.js'); if (hero.isConnected) mounted.push(createHero(hero)); }
+  const tr = $('[data-trainer]'); if (tr) { const [{ createTrainer }, { STEPS }] = await Promise.all([import('./trainer.js'), import('../data/play.js')]); if (tr.isConnected) { const n = +tr.dataset.step, ins = tr.dataset.trainer, t = createTrainer(tr, STEPS[n - 1][ins].ex, ins, n); mounted.push(t); window.__trainer = t; const h = location.hash.match(/^#ex(\d)$/); if (h) { t.pick(+h[1] - 1); tr.scrollIntoView(); } $$('[data-demo-piece]').forEach((b) => (b.onclick = () => { t.pick(2); t.play('demo'); tr.scrollIntoView({ block: 'start' }); })); save((P) => (P.ins = ins)); } }
+  const tools = $('[data-tools]'); if (tools) { const { createTools } = await import('./tools.js'); if (tools.isConnected) mounted.push(createTools(tools)); }
+  const today = $('[data-today]'); if (today) { const { today: t } = await import('./today.js'); t(today); }
   const lab = $('[data-lab]'); if (lab) { const { createLab } = await import('./lab.js'); if (lab.isConnected) { const l = createLab(lab, lab.dataset.lab ? lab.dataset.lab.split(',') : []); mounted.push(l); window.__lab = l; } }
 });
 document.addEventListener('astro:before-swap', () => { mounted.forEach((m) => m.destroy()); mounted = []; });
-document.addEventListener('astro:after-swap', paintTheme);
+document.addEventListener('astro:after-swap', () => { paintTheme(); if (window.__3d) document.documentElement.classList.add('has3d'); });
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register(url('/sw.js'), { scope: url('/') }).catch(() => {});

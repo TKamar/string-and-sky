@@ -1,6 +1,7 @@
 /* One ratio, three ways: as a rhythm, as an interval, and as two bodies in orbit.
    Each time a body passes the top mark it clicks. Speed it up and the clicks become a tone. */
 import { audio, master } from './sound.js';
+import { orbit, alive } from './sky.js';
 const TAU = Math.PI * 2;
 
 export function createHero(root) {
@@ -15,7 +16,7 @@ export function createHero(root) {
   function fill() { hist = []; const n = 60 * p; for (let i = n; i >= 0; i--) hist.push(pos(T - i * STEP())); }
   function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); if (calm.matches) draw(0); }
   const ro = new ResizeObserver(size); ro.observe(cv);
-  const io = new IntersectionObserver((e) => (seen = e.at(-1).isIntersecting)); io.observe(cv);
+  const io = new IntersectionObserver((e) => (seen = e.at(-1).isIntersecting)); io.observe(root);
 
   function click(f) { const c = audio('hero'), t = c.currentTime + 0.005, o = c.createOscillator(), v = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.02); v.gain.setValueAtTime(0.5, t); v.gain.exponentialRampToValueAtTime(0.001, t + 0.1); o.connect(v).connect(master()); o.start(t); o.stop(t + 0.12); }
   function tune() {
@@ -42,6 +43,7 @@ export function createHero(root) {
       const s = STEP(); let lastT = Math.floor(T0 / s); const now = Math.floor(T / s); while (lastT < now) { lastT++; hist.push(pos(lastT * s)); }
       const max = Math.round(60 * p * (detune ? 3 : 1)); if (hist.length > max) hist.splice(0, hist.length - max);
     }
+    if (alive()) { orbit({ hist, now: pos(T), flash }); flash[0] *= 0.88; flash[1] *= 0.88; return; }
     g.clearRect(0, 0, W, H); g.lineCap = 'round';
     g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1.5; [R, r].forEach((x) => { g.beginPath(); g.arc(cx, cy, x, 0, TAU); g.stroke(); });
     const n = hist.length, bright = on && rate() > 6;

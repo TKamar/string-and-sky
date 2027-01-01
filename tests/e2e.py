@@ -9,16 +9,16 @@ async def main():
         print('ok ' if c else 'BAD',m)
         if not c: bad.append(m)
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required']+(['--use-angle=swiftshader','--enable-unsafe-swiftshader'] if '3d' in sys.argv else ['--disable-gpu','--disable-3d-apis']))
         c=await b.new_context(viewport={'width':390,'height':844},has_touch=True);await c.add_init_script(MOCK);pg=await c.new_page();errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:m.type=='error' and errs.append(m.text));pg.on('response',lambda r:r.status>=400 and errs.append(f'{r.status} {r.url}'))
         T=pg.evaluate
         await pg.goto(B+'/');await pg.wait_for_timeout(500)
         await pg.click('[data-hear]');await pg.wait_for_timeout(700);await pg.eval_on_selector('[data-speed]','e=>{e.value=.95;e.dispatchEvent(new Event("input"))}');ok('קווינטה' in await pg.inner_text('[data-say]'),'hero reaches a tone')
         await pg.click('[data-off]');ok('רועד' in await pg.inner_text('[data-say]'),'hero detune');await pg.click('[data-hear]')
-        await pg.click('.cta .go');await pg.wait_for_url('**/learn/p1/');await pg.wait_for_timeout(600);ok(await pg.locator('#main .labt').count()==1,'lab mounted after navigation')
-        await pg.click('[data-play=p1]');await pg.wait_for_timeout(500);ok(await pg.is_visible('#player'),'player shows');said=await T('__said.length')
-        await pg.click('.next');await pg.wait_for_url('**/learn/p2/');await pg.wait_for_timeout(2500);ok(await T('__said.length')>=said and await pg.get_attribute('#player .pp','data-on')=='true','episode keeps playing across pages')
+        ok(await T("document.documentElement.classList.contains('has3d')")==('3d' in sys.argv),'3D on or off as asked');await T('scrollTo(0,0)');await pg.click('.cta [data-resume]');await pg.wait_for_url('**/learn/p1/');await pg.wait_for_timeout(600);ok(await pg.locator('#main .labt').count()==1,'lab mounted after navigation')
+        await pg.click('[data-play=p1]');await pg.wait_for_timeout(500);ok(await pg.is_visible('#player'),'player shows')
+        at=float(await pg.input_value('#player .pr'));await pg.click('.next');await pg.wait_for_url('**/learn/p2/');await pg.wait_for_timeout(2500);now=float(await pg.input_value('#player .pr'));ok(now>at+1.5 and await pg.get_attribute('#player .pp','data-on')=='true',f'recorded episode keeps playing across pages ({at} to {now}s)')
         await pg.click('#kb .w >> nth=7');await pg.wait_for_timeout(200);ok(await pg.get_attribute('#player .pp','data-on')=='false','lab sound pauses the episode')
         await pg.click('#player .px');ok(not await pg.is_visible('#player'),'player closes')
         for i in [f'p{k}' for k in range(1,7)]+[f'u{k}' for k in range(1,12)]:
@@ -33,7 +33,7 @@ async def main():
         await pg.goto(B+'/learn/u2/');await pg.wait_for_timeout(400);await pg.click('.term >> nth=0');ok(await pg.is_visible('#define strong'),'glossary popover '+await pg.inner_text('#define strong'));await pg.click('#define [popovertarget]')
         await pg.click('.tick >> nth=0');await pg.click('[data-check] summary >> nth=0');await pg.click('[data-check] [data-g="1"] >> nth=0');await pg.click('[data-finish]');await pg.reload();await pg.wait_for_timeout(400)
         ok(await pg.get_attribute('.tick >> nth=0','aria-pressed')=='true' and await pg.get_attribute('[data-finish]','aria-pressed')=='true','progress survives reload')
-        await pg.goto(B+'/');await pg.wait_for_timeout(300);ok('ממשיכים: הכנה 1' in await pg.inner_text('.cta .go') and '1 מתוך 17' in await pg.inner_text('[data-count]'),'home resumes')
+        await pg.goto(B+'/');await pg.wait_for_timeout(300);ok('ממשיכים: הכנה 1' in await pg.inner_text('.cta [data-resume]') and '1 מתוך 17' in await pg.inner_text('[data-count]'),'home resumes')
         await pg.click('[data-search]');await pg.fill('#sq','קומה');await pg.wait_for_timeout(300);ok(await pg.locator('#search li a').count()>=3,'search finds');await pg.screenshot(path='/tmp/t-search.png');await pg.click('#search button')
         await pg.click('.menubtn');await pg.wait_for_timeout(150);ok(await pg.is_visible('#menu a'),'menu opens');await pg.screenshot(path='/tmp/t-menu.png');await pg.click('#menu a >> text=מעבדה');await pg.wait_for_url('**/lab/');await pg.wait_for_timeout(400)
         for v in ['four','keys','count','numbers','overtones','intervals','modes','rhythm','resonance','universe','kepler','blind','ear','breath','cards']:
@@ -45,6 +45,10 @@ async def main():
         await pg.goto(B+'/quiz/');await pg.wait_for_timeout(300);n=await pg.locator('[data-check]').count()
         for k in range(n): await pg.click(f'[data-check] summary >> nth={k}');await pg.click(f'[data-check] >> nth={k} >> [data-g="1"]')
         ok('10 מתוך 10' in await pg.inner_text('[data-mixed-out]'),'mixed quiz scores')
+        await pg.goto(B+'/play/');await pg.click('.pickins [data-ins=guitar]');await pg.wait_for_url('**/play/guitar/');await pg.click('[data-next-step]');await pg.wait_for_url('**/play/guitar/1/');await pg.wait_for_function('window.__trainer');await pg.click('[data-ex="1"]');ok(await pg.is_visible('[data-score="1"] svg') and not await pg.is_visible('[data-score="0"] svg'),'trainer changes exercise')
+        await pg.click('[data-finish]');ok('1 מתוך 20 צעדים' in await pg.inner_text('#done .dcount'),'step done');await pg.click('#done button');await pg.goto(B+'/practice/');await pg.wait_for_timeout(300);ok('צעד 2' in await pg.inner_text('.todo') and await pg.locator('.todo li').count()==5,'daily practice follows progress');await pg.click('.todo .tick >> nth=0');ok(await pg.locator('.sky28 .on').count()==1,'practice day lights a star')
+        await pg.goto(B+'/');await pg.wait_for_timeout(300);ok('גיטרה: צעד 2' in await pg.inner_text('[data-resume-play]'),'home resumes playing')
+        await pg.goto(B+'/tools/');await pg.wait_for_timeout(300);await pg.click('[data-met]');await pg.wait_for_timeout(900);ok(await pg.locator('.mdots .on').count()==1,'metronome runs');await pg.click('[data-met]')
         await pg.goto(B+'/podcast/u6/');await pg.wait_for_timeout(300);await pg.click('[data-line] >> nth=3');await pg.wait_for_timeout(700);ok(await pg.locator('[data-line].on').count()==1,'transcript follows');await pg.screenshot(path='/tmp/t-pod.png')
         await pg.click('[data-theme-toggle]');await pg.wait_for_timeout(200);ok(await T('getComputedStyle(document.body).backgroundColor')=='rgb(11, 15, 46)','dark theme');await pg.goto(B+'/learn/u2/');await pg.wait_for_timeout(400);await pg.screenshot(path='/tmp/t-dark.png',full_page=True)
         await pg.goto(B+'/learn/u7/');await pg.wait_for_timeout(900);await c.set_offline(True);await pg.goto(B+'/learn/u7/');await pg.wait_for_timeout(400);ok(await pg.locator('#main .labt').count()==1,'visited lesson opens offline');await c.set_offline(False)

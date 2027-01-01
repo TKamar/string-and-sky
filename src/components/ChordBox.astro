@@ -1,0 +1,13 @@
+---
+import { SHAPES } from '../data/chords.js';
+const { name } = Astro.props, c = SHAPES[name], X = (i) => 18 + i * 20, hi = Math.max(...[...c.s].map((x) => +x || 0)), base = hi > 4 ? hi - 3 : 1, bar = [...c.f].filter((f) => f === '1').length > 1;
+const ones = [...c.f].map((f, i) => (f === '1' ? i : -1)).filter((i) => i >= 0);
+---
+<figure class="cbox2"><figcaption><b dir="ltr">{name}</b><span>{c.he}</span></figcaption>
+<svg viewBox="0 0 136 130" role="img" aria-label={`${c.he}, תרשים אקורד`}>
+  {[0, 1, 2, 3, 4].map((f) => <line x1="18" x2="118" y1={24 + f * 24} y2={24 + f * 24} class="ln" stroke-width={f === 0 && base === 1 ? 5 : 1.5} />)}
+  {[...c.s].map((v, i) => <><line x1={X(i)} x2={X(i)} y1="24" y2="120" class="ln" />{v === 'x' || v === '0' ? <text x={X(i)} y="14" text-anchor="middle" font-size="15">{v === 'x' ? '×' : '○'}</text> : null}</>)}
+  {bar && <rect x={X(ones[0]) - 9} y={24 + (+c.s[ones[0]] - base) * 24 + 3} width={X(ones.at(-1)) - X(ones[0]) + 18} height="18" rx="9" class="finger" />}
+  {[...c.s].map((v, i) => +v ? <><circle cx={X(i)} cy={24 + (+v - base + 0.5) * 24} r="9.5" class="finger" /><text x={X(i)} y={24 + (+v - base + 0.5) * 24 + 5} text-anchor="middle" font-size="14" class="fn">{c.f[i]}</text></> : null)}
+  {base > 1 && <text x="8" y="41" text-anchor="middle" font-size="13">{base}</text>}
+</svg></figure>

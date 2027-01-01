@@ -3,11 +3,13 @@ import Base from '../../layouts/Base.astro';
 import Map from '../../components/Map.astro';
 import { url } from '../../lib/site.js';
 ---
-<Base title="כל השיעורים" description="שש הכנות למי שמתחיל מאפס ואחת־עשרה יחידות, מצליל אחד ועד כוכבי הלכת.">
-  <div class="wrap page">
+<Base title="כל השיעורים" description="שש הכנות למי שמתחיל מאפס ואחת־עשרה יחידות, מצליל אחד ועד כוכבי הלכת." head="sky" scene="map">
+  <section class="skyhead tall" data-sky><div class="wrap">
     <h1>כל השיעורים</h1>
     <p class="lead">לכל שיעור יש סמל: שני גופים שמסתובבים ביחס אחר. לא בטוחים איפה להתחיל? <a href={url('/start/')}>שש שאלות קצרות</a> יגידו לכם.</p>
     <p class="count" data-count></p>
+  </div></section>
+  <div class="paper"><div class="wrap page">
     <Map level="h2" />
-  </div>
+  </div></div>
 </Base>

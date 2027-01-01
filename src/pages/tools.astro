@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="טיונר ומטרונום" description="טיונר לגיטרה ולכל כלי, ומטרונום עם משקלים והקשה. הצליל מנותח במכשיר ולא נשלח.">
+  <div class="wrap page narrow" data-tools><h1>טיונר ומטרונום</h1>
+    <h2>טיונר</h2><p>פרטו מיתר אחד בכל פעם, ותנו לו לצלצל. מסובבים את המפתח לאט עד שהמחוג באמצע.</p>
+    <div class="tuner"><svg viewBox="0 0 260 150" role="img" aria-label="מחוג הטיונר"><path d="M28 130a102 102 0 0 1 204 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" /><path d="M130 18v20" stroke="#fff" stroke-width="4" /><g class="needle"><path d="M130 130V34" stroke="#ffd02e" stroke-width="5" stroke-linecap="round" /></g><circle cx="130" cy="130" r="9" fill="#ffd02e" /></svg><p class="tn" aria-live="off">–</p><p class="ts" aria-live="polite"></p><div class="strs" dir="ltr">{[[6, 'מי'], [5, 'לה'], [4, 'רה'], [3, 'סול'], [2, 'סי'], [1, 'מי']].map(([n, t]) => <span data-str={n}>{t}<small>{n}</small></span>)}</div><button type="button" class="go" data-tuner>הפעל טיונר</button></div>
+    <p class="dim">הצליל מנותח במכשיר שלכם, ולא נשמר או נשלח.</p>
+    <h2>מטרונום</h2>
+    <div class="met"><div class="mdots" aria-hidden="true"></div><label>מהירות <b class="mb"></b><input type="range" min="40" max="200" value="72" data-bpm /></label><div class="row"><button type="button" class="go" data-met>הפעל</button><button type="button" data-tap>להקיש את הקצב</button><label>פעמות בתיבה <select data-sig><option>2</option><option>3</option><option selected>4</option><option>6</option></select></label></div></div>
+  </div>
+</Base>

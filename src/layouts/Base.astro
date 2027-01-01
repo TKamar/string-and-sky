@@ -4,18 +4,19 @@ import { getCollection } from 'astro:content';
 import '../styles/global.css';
 import heb from '../assets/fonts/karantina-hebrew-700-normal.woff2?url';
 import body from '../assets/fonts/assistant-hebrew-wght-normal.woff2?url';
-import { url } from '../lib/site.js';
+import { url, label } from '../lib/site.js';
 import brand from '../data/brand.json';
-const { title, description, head = 'white' } = Astro.props;
-const total = (await getCollection('lessons')).length;
+const { title, description, head = 'white', scene } = Astro.props;
+const less = (await getCollection('lessons')).map((l) => l.data).sort((a, b) => a.order - b.order), total = less.length;
+const planets = less.map((l) => ({ id: l.id, ratio: l.ratio, label: label(l), title: l.title }));
 const full = title === brand.name ? `${brand.name}: ${brand.tagline}` : `${title} | ${brand.name}`;
 const path = Astro.url.pathname;
-const NAV = [['/learn/', 'שיעורים'], ['/lab/', 'מעבדה'], ['/podcast/', 'פודקאסט'], ['/plan/', 'תוכנית'], ['/quiz/', 'מבחן'], ['/glossary/', 'מילון']];
+const NAV = [['/play/', 'נגינה'], ['/learn/', 'תיאוריה ויקום'], ['/practice/', 'האימון שלי'], ['/lab/', 'מעבדה'], ['/podcast/', 'פודקאסט'], ['/glossary/', 'מילון']];
 const here = (p) => path.startsWith(url(p));
 const share = new URL(url('/share.png'), Astro.site);
 ---
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" class={scene && 'sky'}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -27,10 +28,11 @@ const share = new URL(url('/share.png'), Astro.site);
   <link rel="icon" href={url('/icon.svg')} type="image/svg+xml" /><link rel="apple-touch-icon" href={url('/icon-180.png')} />
   <link rel="manifest" href={url('/manifest.webmanifest')} />
   <link rel="preload" href={heb} as="font" type="font/woff2" crossorigin /><link rel="preload" href={body} as="font" type="font/woff2" crossorigin />
-  <script is:inline>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+  <script is:inline>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}try{if(!(navigator.connection&&navigator.connection.saveData)&&document.createElement('canvas').getContext('webgl2')){window.__3d=1;document.documentElement.classList.add('has3d')}}catch{}</script>
   <ClientRouter />
 </head>
-<body data-total={total}>
+<body data-total={total} data-scene={scene}>
+  <div id="world" class={!scene && 'off'} aria-hidden="true" transition:persist><canvas></canvas><script type="application/json" id="planets" set:html={JSON.stringify(planets).replace(/</g, '\\u003c')} /></div>
   <a class="skiplink" href="#content">דילוג לתוכן</a>
   <header class={`site ${head}`}>
     <div class="wrap">
@@ -43,12 +45,13 @@ const share = new URL(url('/share.png'), Astro.site);
       </div>
     </div>
   </header>
-  <div id="menu" popover><button type="button" class="close" popovertarget="menu" popovertargetaction="hide" aria-label="סגירה">×</button><nav aria-label="תפריט">{[['/', 'דף הבית'], ['/start/', 'מאיפה מתחילים'], ...NAV, ['/sources/', 'מקורות']].map(([p, l]) => <a href={url(p)}>{l}</a>)}</nav></div>
+  <div id="menu" popover><button type="button" class="close" popovertarget="menu" popovertargetaction="hide" aria-label="סגירה">×</button><nav aria-label="תפריט">{[['/', 'דף הבית'], ['/start/', 'מאיפה מתחילים'], ...NAV, ['/tools/', 'טיונר ומטרונום'], ['/plan/', 'תוכנית'], ['/quiz/', 'מבחן'], ['/method/', 'השיטה'], ['/sources/', 'מקורות']].map(([p, l]) => <a href={url(p)}>{l}</a>)}</nav></div>
   <main id="content"><slot /></main>
   <footer class="site"><div class="wrap">
     <p><a class="logo" href={url('/')}>{brand.name}</a></p>
     <p>מדריך חופשי ללימוד מוזיקה, מספרים ויקום. ההתקדמות שלכם נשמרת רק בדפדפן הזה. מוזיקה אינה תחליף לטיפול רפואי.</p>
-    <p class="flinks"><a href={url('/start/')}>מאיפה מתחילים</a><a href={url('/sources/')}>מקורות</a><a href={url('/glossary/')}>מילון</a></p>
+    <p><button type="button" class="quiet" data-motion>לעצור תנועה</button></p>
+    <p class="flinks"><a href={url('/start/')}>מאיפה מתחילים</a><a href={url('/method/')}>השיטה</a><a href={url('/tools/')}>טיונר ומטרונום</a><a href={url('/plan/')}>תוכנית</a><a href={url('/quiz/')}>מבחן</a><a href={url('/sources/')}>מקורות</a><a href={url('/glossary/')}>מילון</a></p>
   </div></footer>
 
   <dialog id="search" aria-label="חיפוש באתר" closedby="any"><form method="dialog"><label for="sq">חיפוש בכל האתר</label><div class="row"><input id="sq" type="search" autocomplete="off" placeholder="למשל: קווינטה" /><button value="close">סגירה</button></div></form><ul></ul></dialog>

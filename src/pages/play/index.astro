@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import { STAGES } from '../../data/play.js';
+import { url } from '../../lib/site.js';
+---
+<Base title="לומדים לנגן" description="מסלול נגינה מלא מאפס לפסנתר או לגיטרה: 20 צעדים, 120 תרגילים ויצירות, ומאמן שמקשיב לכלי שלכם." head="sky" scene="pick">
+  <section data-sky class="skyhead tall"><div class="wrap"><h1>באיזה כלי מתחילים?</h1><p class="lead">אותם 20 צעדים, אותה תיאוריה, טכניקה אחרת. אפשר לעבור בין הכלים בכל שלב.</p>
+    <div class="pickins"><a href={url('/play/piano/')} data-ins="piano"><b>פסנתר</b><span>גם מקלדת חשמלית מתאימה, או הקלידים שבמסך</span></a><a href={url('/play/guitar/')} data-ins="guitar"><b>גיטרה</b><span>אקוסטית, קלאסית או חשמלית</span></a></div></div></section>
+  <div class="paper"><div class="wrap page narrow">
+    <h2>מה תדעו בסוף</h2>
+    <ol class="stages">{STAGES.map((s) => <li><b>{s.t}</b><span>{s.d}</span></li>)}</ol>
+    <h2>איך המאמן עובד</h2>
+    <p>כל צעד כולל שני תרגילים קצרים ויצירה אחת. קודם מקשיבים, אחר כך מנגנים בלי לחץ זמן, ורק בסוף עם מטרונום. המאמן שומע את הכלי שלכם דרך המיקרופון, מראה אילו צלילים הצליחו, ומציע איזו תיבה לתקן.</p>
+    <p>הצליל מהמיקרופון מנותח במכשיר שלכם. הוא לא נשמר ולא נשלח.</p>
+    <p><a href={url('/method/')}>על השיטה ועל המחקר שמאחוריה</a></p>
+  </div></div>
+</Base>

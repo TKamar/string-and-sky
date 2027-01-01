@@ -1,0 +1,13 @@
+---
+/* where the fingers sit: every key of the exercise, with the finger that plays it */
+import { parse, NAMES } from '../lib/score.js';
+const sc = parse(Astro.props.ex), M = new Map(); sc.notes.forEach((n) => n.m.forEach((m, i) => M.has(m) || M.set(m, [n.fi[i], n.hand])));
+const W_ = [0, 2, 4, 5, 7, 9, 11]; let lo = Math.min(...M.keys()), hi = Math.max(...M.keys()); while (!W_.includes(lo % 12)) lo--; while (!W_.includes(hi % 12)) hi++; while (hi - lo < 11) { hi++; if (!W_.includes(hi % 12)) hi++; }
+const ws = []; for (let m = lo; m <= hi; m++) if (W_.includes(m % 12)) ws.push(m); const k = Math.min(52, 520 / ws.length), x = (m) => W_.includes(m % 12) ? ws.indexOf(m) * k : (ws.indexOf(m - 1) + 1) * k - k * 0.32;
+const bl = []; for (let m = lo; m <= hi; m++) if (!W_.includes(m % 12)) bl.push(m); const w = ws.length * k;
+---
+<figure class="fig hand"><figcaption><b>איפה האצבעות</b><span>המספר הוא האצבע. צהוב ליד ימין, כחול בהיר ליד שמאל</span></figcaption>
+<svg viewBox={`-2 -2 ${w + 4} 148`} role="img" aria-label="מקלדת עם מספרי האצבעות">
+  {ws.map((m) => <><rect x={x(m)} y="0" width={k} height="142" rx="3" class="key" />{M.has(m) && <><circle cx={x(m) + k / 2} cy="106" r={Math.min(15, k * 0.4)} fill={M.get(m)[1] === 'l' ? '#9fb0ff' : '#ffd02e'} /><text x={x(m) + k / 2} y="112" text-anchor="middle" font-size="18" class="onkey">{M.get(m)[0]}</text></>}{(k > 30) && <text x={x(m) + k / 2} y="136" text-anchor="middle" font-size={Math.min(15, k * 0.42)} class="onkey dim">{NAMES[m % 12]}</text>}</>)}
+  {bl.map((m) => <><rect x={x(m)} y="0" width={k * 0.64} height="84" rx="3" class="black" />{M.has(m) && <><circle cx={x(m) + k * 0.32} cy="62" r={Math.min(12, k * 0.3)} fill={M.get(m)[1] === 'l' ? '#9fb0ff' : '#ffd02e'} /><text x={x(m) + k * 0.32} y="68" text-anchor="middle" font-size="16" class="onkey">{M.get(m)[0]}</text></>}</>)}
+</svg></figure>

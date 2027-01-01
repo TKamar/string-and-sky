@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { url, label } from '../lib/site.js';
+import { url, label, idLabel } from '../lib/site.js';
+import { STAGES, STEPS } from '../data/play.js';
 const units = (await getCollection('lessons')).map((l) => l.data).filter((l) => l.kind === 'unit').sort((a, b) => a.num - b.num);
 const PREP = [['א', ['p1', 'p2'], 'למצוא כל צליל לבן בפסנתר או במיתר אחד בגיטרה, בלי לספור מההתחלה'], ['ב', ['p3', 'p4'], 'לשמור שמיניות בטמפו 60 במשך דקה, ולקרוא סימן של אקורד'], ['ג', ['p5', 'p6'], 'לנגן את C, G, Am ו־Em, ולהסביר מה זה יחס 3:2']];
 ---
@@ -9,8 +10,11 @@ const PREP = [['א', ['p1', 'p2'], 'למצוא כל צליל לבן בפסנתר
   <div class="wrap page narrow">
     <h1>תוכנית תרגול</h1>
     <p class="lead">3 שבועות הכנה ו־12 שבועות לימוד. חצי שעה ביום, חמישה ימים בשבוע. מי שיש לו רק עשר דקות יעשה את החזרה ואת תרגול השמיעה.</p>
+    <h2>נגינה והבנה יחד</h2>
+    <p>במסלול הנגינה יש 20 צעדים, וכל אחד נשען על שיעור אחד. מי שלומד את שניהם מתקדם בערך צעד בשבוע, וקורא את השיעור המתאים באותו שבוע. <a href={url('/practice/')}>האימון של היום</a> כבר מערבב ביניהם.</p>
+    <div class="table"><table><thead><tr><th>צעד בנגינה</th><th>השיעור שמסביר אותו</th></tr></thead><tbody>{STEPS.map((s) => <tr><td>{`${s.n}. ${s.title}`}</td><td><a href={url(`/learn/${s.unit}/`)}>{idLabel(s.unit)}</a></td></tr>)}</tbody></table></div>
     <h2>חצי שעה אחת</h2>
-    <ol class="half"><li style="--m:5"><b>5 דקות</b><span><a href={url('/lab/#cards')}>חזרה מהזיכרון</a>, בלי לפתוח את המדריך</span></li><li style="--m:10"><b>10 דקות</b><span><a href={url('/lab/#ear')}>שמיעה</a>: זיהוי מרווחים, אקורדים או מקצבים</span></li><li style="--m:10"><b>10 דקות</b><span>נגינה: התרגול של היחידה, לאט ועם הקלטה</span></li><li style="--m:5"><b>5 דקות</b><span>מחברת: משפט אחד על הגשר, והתווית שלו</span></li></ol>
+    <ol class="half"><li style="--m:5"><b>5 דקות</b><span><a href={url('/lab/#cards')}>חזרה מהזיכרון</a>, בלי לפתוח את המדריך</span></li><li style="--m:10"><b>10 דקות</b><span><a href={url('/lab/#ear')}>שמיעה</a>: זיהוי מרווחים, אקורדים או מקצבים</span></li><li style="--m:10"><b>10 דקות</b><span>נגינה: <a href={url('/play/')}>הצעד שלכם במאמן</a>, או התרגול של היחידה</span></li><li style="--m:5"><b>5 דקות</b><span>מחברת: משפט אחד על הגשר, והתווית שלו</span></li></ol>
     <h2>שבועות ההכנה</h2>
     <p>מי שעבר את <a href={url('/start/')}>שאלון הדילוג</a> מתחיל ישר בשבוע 1.</p>
     <ul class="weeks">{PREP.map(([n, ids, g]) => <li><label><input type="checkbox" data-week={`p${n}`} /><b>{`שבוע ${n}`}</b></label><div><p>{ids.map((x, i) => <>{i > 0 && ', '}<a href={url(`/learn/${x}/`)}>{`הכנה ${x[1]}`}</a></>)}</p><p>{g}</p></div></li>)}</ul>

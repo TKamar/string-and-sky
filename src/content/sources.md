@@ -40,3 +40,18 @@
 - **פיזיקה:** הרצאות פיינמן, כרך ראשון, הפרקים על גלים והרמוניות.
 - **מוזיקה וקוסמולוגיה:** סטפון אלכסנדר, "The Jazz of Physics".
 - **כלים לשמיעה ולניסוי:** Chrome Music Lab לראיית ספקטרום, ו־musictheory.net לתרגול מרווחים ואקורדים.
+
+## איך לומדים לנגן
+
+- [איכות האימון מול כמות האימון](https://www.structural-learning.com/research-briefings/practise-the-hard-bit): סיכום של מחקר על 17 פסנתרנים מתקדמים, Duke, Simmons & Cash, 2009.
+- [אימון מעורבב ואימון בגושים](https://pmc.ncbi.nlm.nih.gov/articles/PMC4989027): ניסוי עם עשרה קלרניתנים, Carter & Grahn, 2016.
+- [פיזור אימון אצל מתחילים בפסנתר](https://pmc.ncbi.nlm.nih.gov/articles/PMC5553926): Wiseheart ועמיתיו, 2017.
+- [כאבי שריר ושלד אצל מוזיקאים](https://pmc.ncbi.nlm.nih.gov/articles/PMC7007903): סקירה.
+
+## הצלילים והקולות באתר
+
+- הפסנתר: הקלטות [Salamander Grand Piano](https://sfzinstruments.github.io/pianos/salamander) של Alexander Holm, ברישיון CC BY 3.0. קוצרו והומרו ל־MP3.
+- הגיטרה: הקלטות מתוך [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments), ברישיון CC BY 3.0. קוצרו והומרו ל־MP3.
+- הקריינות בפודקאסט: קול מלאכותי שנוצר במודל [BlueV3](https://huggingface.co/notmax123/BlueV3-onnx). הקול מבוסס על מאגר [LibriTTS-R](https://www.openslr.org/141/), ברישיון CC BY 4.0.
+- התווים: נחרטו בעזרת [VexFlow](https://www.vexflow.com/), ברישיון MIT.
+- התלת־ממד: [Three.js](https://threejs.org/), ברישיון MIT.

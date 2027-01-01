@@ -7,37 +7,54 @@ import brand from '../data/brand.json';
 import { EPISODES } from '../lib/episodes.js';
 const order = (await getCollection('lessons')).map((l) => l.data).sort((a, b) => a.order - b.order).map((l) => ({ id: l.id, label: label(l) }));
 ---
-<Base title={brand.name} description="מדריך חופשי בעברית שמלמד מוזיקה דרך מספרים ויקום, מאפס. 17 שיעורים עם מעבדת צליל, פודקאסט ותרגול." head="blue">
-  <section class="hero" data-hero>
-    <div class="wrap">
-      <div class="ht">
-        <h1>{brand.name}</h1>
-        <p class="lead">שלוש מול שתיים הוא מקצב, הוא צליל, והוא גם הדרך שבה כוכבי לכת סובבים. כאן לומדים מוזיקה, מספרים ויקום ביחד, מאפס.</p>
-        <div class="row cta"><a class="btn go" href={url('/learn/p1/')} data-resume={JSON.stringify(order)}>מתחילים מאפס</a><a class="btn line" href={url('/start/')}>כבר מנגנים? בדקו מאיפה להתחיל</a></div>
-        <p class="count" data-count></p>
-      </div>
-      <div class="hv"><canvas role="img" aria-label="שני גופים מקיפים מרכז אחד ביחס פשוט, וקו ביניהם מצייר צורה סגורה"></canvas></div>
+<Base title={brand.name} description="לומדים לנגן בפסנתר או בגיטרה מאפס, ומבינים מה הצלילים מספרים על היקום. מאמן נגינה, 17 שיעורים, מעבדת צליל ופודקאסט. בחינם ובעברית." head="sky" scene="home">
+  <section class="pin first" data-pin data-sky data-scene="string"><div class="stick"><div class="wrap">
+    <h1>{brand.name}</h1>
+    <p class="lead">לומדים לנגן בפסנתר או בגיטרה, ומבינים מה הצלילים מספרים על היקום. מאפס, בעברית ובחינם.</p>
+    <div class="row cta"><a class="btn go" href={url('/play/')} data-resume-play>מתחילים לנגן</a><a class="btn line" href={url('/learn/p1/')} data-resume={JSON.stringify(order)}>מתחילים להבין</a></div>
+    <p class="count" data-count></p><p class="hint only3d">געו במיתר, או גללו אחריו</p>
+  </div></div></section>
+  <section class="pin" data-pin data-sky data-scene="harmonics"><div class="stick"><div class="wrap cap">
+    <h2>בכל מיתר מסתתרים עוד מיתרים</h2>
+    <p>מיתר רועד בבת אחת כולו, בשני חצאים, בשלושה שלישים וכן הלאה. מהמספרים האלה, אחת, שתיים, שלוש, בנויה ההרמוניה. <span class="only3d">געו בכל אחד כדי לשמוע אותו.</span></p>
+    <div class="row no3d"><button type="button" class="go" data-sound="hz 110/.35">אחת</button><button type="button" data-sound="hz 220/.35">שתיים</button><button type="button" data-sound="hz 330/.35">שלוש</button></div>
+  </div></div></section>
+  <section class="pin" data-pin data-sky data-scene="orbit" data-hero><div class="stick"><div class="wrap cap">
+    <h2>אותו יחס סובב גם בשמיים</h2>
+    <p>שלוש מול שתיים הוא מקצב. מאיצים אותו, והוא נהיה צליל. כך סובבים גם פלוטו ונפטון זה מול זה.</p>
+    <div class="hv"><canvas role="img" aria-label="שני גופים מקיפים מרכז אחד ביחס פשוט, וקו ביניהם מצייר צורה סגורה"></canvas></div>
       <div class="hc">
         <div class="row"><button type="button" class="go" data-hear>השמע</button>{['2:1', '3:2', '4:3', '5:4'].map((r) => <button type="button" data-ratio={r} dir="ltr">{r}</button>)}<button type="button" data-off>לקלקל את היחס</button></div>
         <label class="spd"><span>מקצב</span><input type="range" min="0" max="1" step="0.005" value="0.05" data-speed aria-label="מהירות, ממקצב איטי ועד צליל" /><span>צליל</span></label>
         <p data-say aria-live="polite"></p>
       </div>
-    </div>
-  </section>
+  </div></div></section>
+  <section class="pin" data-pin data-sky data-scene="pick"><div class="stick"><div class="wrap cap">
+    <h2>באיזה כלי מתחילים?</h2>
+    <p>20 צעדים, מהצליל הראשון ועד יצירה משלכם. מאמן שמקשיב לכלי שלכם ומחכה לכם.</p>
+    <div class="pickins"><a href={url('/play/piano/')}><b>פסנתר</b></a><a href={url('/play/guitar/')}><b>גיטרה</b></a></div>
+  </div></div></section>
+  <section class="pin long only3d" data-pin data-sky data-scene="planets"><div class="stick"><div class="wrap cap"><div class="plate">
+    <h2>17 שיעורים על חוט אחד</h2>
+    <p>כל כוכב הוא יחס אחר בין שני גופים. מסיימים שיעור, והכוכב שלו נדלק.</p>
+    <a class="pcap" href={url('/learn/p1/')} data-planet><small>{order[0].label}</small><b></b></a>
+    <p><a class="skipto" href="#lessons">לדלג לרשימת השיעורים</a></p>
+  </div></div></div></section>
 
-  <div class="wrap home">
-    <section class="steps">
-      <h2>כך בנוי כל שיעור</h2>
-      <ol>
-        <li><b>נסו קודם</b>ניסוי של דקה, לפני ההסבר.</li>
-        <li><b>שומעים ורואים</b>תחנה במעבדת הצליל, בתוך השיעור.</li>
-        <li><b>הרעיון</b>הסבר במילים פשוטות, עם איורים.</li>
-        <li><b>מתרגלים</b>בפסנתר, בגיטרה או בקול.</li>
-        <li><b>הגשר</b>מה זה אומר על היקום, וכמה אפשר לסמוך על זה.</li>
-      </ol>
-    </section>
+  <div class="paper" id="lessons"><div class="wrap home">
     <Map level="h2" />
-  </div>
+    <section class="steps">
+      <h2>איך לומדים כאן</h2>
+      <ol>
+        <li><b>שומעים ושרים</b>לפני שנוגעים בכלי.</li>
+        <li><b>מנגנים</b>לאט, עם מאמן שמחכה לכם.</li>
+        <li><b>מבינים</b>למה זה נשמע ככה, במילים פשוטות.</li>
+        <li><b>מחברים</b>מה זה אומר על היקום, וכמה אפשר לסמוך על זה.</li>
+        <li><b>יוצרים</b>משהו קטן משלכם, בכל צעד.</li>
+      </ol>
+      <p><a href={url('/method/')}>על השיטה ועל המחקר שמאחוריה</a></p>
+    </section>
+  </div></div>
 
   <section class="listen"><div class="wrap">
     <div><h2>אפשר גם להקשיב</h2><p>{EPISODES.length} פרקים קצרים, אחד לכל שיעור, עם דוגמאות צליל בתוך הסיפור. מתאים לנסיעה או להליכה.</p>

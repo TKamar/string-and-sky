@@ -1,4 +1,5 @@
-import {stringBuffer} from './instruments.js';
+import {url} from './site.js';
+import {voice as sample,load,room} from './instruments.js';
 import {CARDS} from '../data/cards.js';
 /* The sound lab. createLab(root, ids) mounts all stations, or only the ones named in ids. */
 export function createLab(root,ids){
@@ -15,7 +16,7 @@ function ac(){
     ctx=new (window.AudioContext||window.webkitAudioContext)();
     master=ctx.createGain();master.gain.value=vol();
     const c=ctx.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=8;
-    master.connect(c).connect(ctx.destination);
+    const rm=room(ctx,.1);master.connect(rm.inp);rm.out.connect(c).connect(ctx.destination);load(ctx,'p');load(ctx,'g');
   }
   if(ctx.state!=='running')ctx.resume().catch(()=>{});
   document.dispatchEvent(new CustomEvent('sound:take',{detail:'lab'}));
@@ -72,8 +73,7 @@ function duo(f,s,mode='both',pure=false){const r=pure?IV[s][2]/IV[s][3]:et(s);if
 const V=[];let dueCount=()=>0;
 
 /* ---------- instruments: a struck string and a plucked string ---------- */
-const bufs={};const buf=(ins,m)=>bufs[ins+m]||=stringBuffer(ac(),ins,m);
-function pluck(m,ins,at=0,g=.4){const c=ac(),b=buf(ins,m),s=c.createBufferSource(),v=c.createGain();s.buffer=b;s.playbackRate.value=b.rate||1;v.gain.value=g;s.connect(v).connect(master);s.start(c.currentTime+.02+at);return track({src:s,v,stop(){const n=c.currentTime;v.gain.setTargetAtTime(0,n,.03);try{s.stop(n+.2)}catch{}}})}
+function pluck(m,ins,at=0,g=.4){const c=ac(),b=sample(c,ins,440*2**((m-69)/12)),s=c.createBufferSource(),v=c.createGain();s.buffer=b.buffer;s.playbackRate.value=b.rate;v.gain.value=g;s.connect(v).connect(master);s.start(c.currentTime+.02+at,b.from);return track({src:s,v,stop(){const n=c.currentTime;v.gain.setTargetAtTime(0,n,.03);try{s.stop(n+.2)}catch{}}})}
 
 /* P0 the four properties of a sound */
 {
@@ -508,11 +508,13 @@ V.push(me);
 }
 
 /* ---------- guided lessons ---------- */
-let tts=null,voice=true,run=0;
-/* where Claude's voice is not offered (phones), the device's own Hebrew voice reads the lesson */
+let voice=true,run=0;
+/* every sentence has a small recording (scripts/labvoice.py), named by a hash of its text */
+const nameOf=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(Math.imul(h,33)^t.charCodeAt(i))>>>0;return h.toString(16).padStart(8,'0')};
+const rec={a:null,stop(){this.a?.pause()},speak(t){const a=this.a||=new Audio();a.src=url(`/voice/${nameOf(t)}.mp3`);return new Promise((ok,no)=>{a.onended=ok;a.onerror=()=>no({code:'unavailable'});a.play().catch(no)}).catch(e=>dev.speak(t))}};
+let tts=rec;
+/* if a recording is missing, the device's own Hebrew voice reads the sentence */
 const syn=window.speechSynthesis,dev={stop(){syn.cancel();return Promise.resolve()},speak:t=>new Promise((ok,no)=>{const v=syn.getVoices().find(v=>/^(he|iw)/i.test(v.lang));if(!v)return no({code:'unavailable'});const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.voice=v;u.onend=ok;u.onerror=no;window.__u=u;syn.speak(u)})};
-const useDev=()=>{try{if(!tts&&syn?.getVoices().some(v=>/^(he|iw)/i.test(v.lang))){tts=dev;vbtn()}}catch{}};
-if(syn)syn.onvoiceschanged=useDev;
 function endLesson(){if($('#lesson').hidden)return;run++;$('#lesson').hidden=true;document.body.classList.remove('les');tts?.stop?.();if(live.size)$('#stop').hidden=false}
 let skip=()=>{};
 const wait=s=>new Promise(r=>{const t=setTimeout(r,s*1000);skip=()=>{clearTimeout(t);r('skip')}});
@@ -521,7 +523,7 @@ async function lesson(v){
   for(let i=0;i<S.length;i++){
     const[t,act,w]=S[i];if(me!==run)return;$('#lp').value=i+1;$('#lt').textContent=t;$('#ln').textContent=i===S.length-1?'סיום':'הבא';
     let spoke=false,sk=false;
-    if(tts&&voice){const nx=new Promise(r=>skip=()=>r('skip'));try{const r=await Promise.race([tts.speak(t,{language:'he'}).then(()=>'ok'),nx]);spoke=r==='ok';if(r==='skip'){sk=true;tts.stop?.()}}catch(e){if(me!==run)return;if(e?.code==='not_granted'){tts=null;if(syn)syn.onvoiceschanged=null;vbtn()}else $('#ls').textContent='הקול לא זמין כרגע. אפשר לקרוא ולהמשיך בכפתור.'}}
+    if(tts&&voice){const nx=new Promise(r=>skip=()=>r('skip'));try{const r=await Promise.race([tts.speak(t,{language:'he'}).then(()=>'ok'),nx]);spoke=r==='ok';if(r==='skip'){sk=true;tts.stop?.()}}catch(e){if(me!==run)return;$('#ls').textContent='הקול לא זמין כרגע. אפשר לקרוא ולהמשיך בכפתור.'}}
     if(me!==run)return;
     act?.();
     if(spoke&&w&&i<S.length-1)await wait(w);
@@ -548,7 +550,6 @@ $('#nav').innerHTML=V.map(v=>(all&&v.grp?`<span>${v.grp}</span>`:'')+`<a href="#
 if(!all)$$('#nav a').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.v)});
 const onHash=()=>{if(all&&V.some(v=>v.id===location.hash.slice(1))){show(location.hash.slice(1));scrollTo(0,0)}};
 const onTake=e=>{if(e.detail!=='lab'&&live.size){endLesson();stopAll()}};
-addEventListener('hashchange',onHash);document.addEventListener('sound:take',onTake);
-useDev();show(all?location.hash.slice(1):V[0].id);badge();requestAnimationFrame(frame);
-return{V,live,show,destroy(){endLesson();stopAll();dead=true;ro.disconnect();io.disconnect();removeEventListener('hashchange',onHash);document.removeEventListener('sound:take',onTake);if(syn)syn.onvoiceschanged=null;if(ctx)setTimeout(()=>ctx.close().catch(()=>{}),300)}};
+addEventListener('hashchange',onHash);document.addEventListener('sound:take',onTake);show(all?location.hash.slice(1):V[0].id);badge();requestAnimationFrame(frame);
+return{V,live,show,destroy(){endLesson();stopAll();dead=true;ro.disconnect();io.disconnect();removeEventListener('hashchange',onHash);document.removeEventListener('sound:take',onTake);if(ctx)setTimeout(()=>ctx.close().catch(()=>{}),300)}};
 }

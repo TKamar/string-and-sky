@@ -17,12 +17,14 @@ import Table from '../../components/Table.astro';
 import G from '../../data/glossary.json';
 import { url, label, idLabel } from '../../lib/site.js';
 import { EPISODES } from '../../lib/episodes.js';
+import { STEPS } from '../../data/play.js';
 export async function getStaticPaths() {
   const all = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
   return all.map((entry, i) => ({ params: { id: entry.data.id }, props: { entry, prev: all[i - 1]?.data, next: all[i + 1]?.data } }));
 }
 const { entry, prev, next } = Astro.props, d = entry.data;
 const { Content, headings } = await render(entry);
+const hands = STEPS.filter((s) => s.unit === d.id);
 const ep = EPISODES.find((e) => e.id === d.id);
 const [a, b] = d.ratio, low = 220, up = a === b ? low : low * (Math.max(a, b) / Math.min(a, b));
 const fold = (f) => { while (f > low * 2.01) f /= 2; return +f.toFixed(2); };
@@ -30,8 +32,8 @@ const tone = `hz ${low} ${fold(up)} ${low}+${fold(up)} /.8`;
 const terms = G.filter((g) => g.l !== d.id);
 const names = Object.fromEntries((await getCollection('lessons')).map((l) => [l.data.id, l.data.title]));
 ---
-<Base title={`${label(d)}: ${d.title}`} description={d.simple} head="blue">
-  <header class="lhead"><div class="wrap">
+<Base title={`${label(d)}: ${d.title}`} description={d.simple} head="sky" scene={`lesson:${d.id}`}>
+  <header class="lhead" data-sky><div class="wrap">
     <div><p class="crumb">{label(d)}<span>{d.minutes} דקות ביום</span></p>
       <h1>{d.title}</h1>
       <p class="lead">{d.simple}</p>
@@ -40,18 +42,19 @@ const names = Object.fromEntries((await getCollection('lessons')).map((l) => [l.
     </div>
     <div class="emblem" data-emblem><Rosette ratio={d.ratio} size={300} name={`r-${d.id}`} /></div>
   </div></header>
-  <div class="lesson wrap">
+  <div class="paper"><div class="lesson wrap">
     <aside class="rail" aria-label="בשיעור הזה"><div class="string"></div><ol>{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}<li><a href="#challenge">אתגר שמיעה</a></li></ol></aside>
     <div class="modebar"><button type="button" data-steps aria-pressed="false">לימוד צעד־צעד</button><span>חלק אחד בכל פעם על המסך</span></div>
     <article class="prose" data-article={d.id}>
       <Content components={{ Try, Practice, Bridge, Check, Tag, Formula, Fig, Lab, Video, Ltr, table: Table }} />
       <Challenge id={d.id} />
+      {hands.length > 0 && <section class="goals hands"><h2>עכשיו בידיים</h2><p>צעדי הנגינה שמשתמשים ברעיון הזה:</p><ul class="plain">{hands.map((s) => <li><b>{`צעד ${s.n}: ${s.title}`}</b><span class="row"><a class="btn" href={url(`/play/piano/${s.n}/`)}>בפסנתר</a><a class="btn" href={url(`/play/guitar/${s.n}/`)}>בגיטרה</a></span></li>)}</ul></section>}
       {d.goalMusic && <section class="goals"><h2>עוברים הלאה כש…</h2><ul><li><b>בידיים:</b> אתם יודעים {d.goalMusic}.</li><li><b>בראש:</b> אתם יודעים {d.goalMind}.</li></ul></section>}
       <div class="end"><button type="button" class="go" data-finish aria-pressed="false">סיימתי את השיעור</button>
-      {next ? <a class="next" href={url(`/learn/${next.id}/`)}><small>הבא, {label(next)}</small><b>{next.title}</b></a> : <a class="next" href={url('/quiz/')}><small>נשאר</small><b>המבחן המעורב ופרויקט הסיום</b></a>}
       {prev && <a class="prev" href={url(`/learn/${prev.id}/`)}>{`הקודם: ${prev.title}`}</a>}</div>
     </article>
-  </div>
+  </div></div>
+  <section class="skyend" data-sky data-next-scene={next ? `lesson:${next.id}` : 'map'}><div class="wrap">{next ? <a class="next" href={url(`/learn/${next.id}/`)}><small>הכוכב הבא, {label(next)}</small><b>{next.title}</b></a> : <a class="next" href={url('/quiz/')}><small>נשאר</small><b>המבחן המעורב ופרויקט הסיום</b></a>}</div></section>
   <dialog id="done" closedby="any" aria-label="השיעור הושלם" data-tone={tone}><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="" fill="none" stroke="currentColor" stroke-width=".6" stroke-linecap="round" /></svg><h2>השיעור הושלם</h2><p class="dcount"></p><p class="dr">זה הסמל של השיעור, היחס <span dir="ltr">{`${Math.max(a, b)}:${Math.min(a, b)}`}</span>, וכך הוא נשמע.</p><form method="dialog" class="row">{next ? <a class="btn go" href={url(`/learn/${next.id}/`)}>לשיעור הבא</a> : <a class="btn go" href={url('/quiz/')}>למבחן המעורב</a>}<button value="close">להישאר כאן</button></form></dialog>
   <div class="stepbar" hidden><div class="wrap"><button type="button" data-sprev>הקודם</button><div class="sdots" aria-hidden="true"></div><span data-slabel class="sr" aria-live="polite"></span><button type="button" class="go" data-snext>הבא</button></div></div>
   <script type="application/json" id="terms" set:html={JSON.stringify(terms).replace(/</g, '\\u003c')} />
