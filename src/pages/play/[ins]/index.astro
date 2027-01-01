@@ -7,7 +7,7 @@ const { ins } = Astro.params, he = ins === 'piano' ? 'פסנתר' : 'גיטרה'
 ---
 <Base title={`מסלול ה${he}`} description={`20 צעדים ללימוד ${he} מאפס, עם מאמן שמקשיב, תווים ויצירות.`} head="sky" scene={ins}>
   <section data-sky class="skyhead"><div class="wrap"><h1>{he}</h1><p class="lead">20 צעדים, בערך צעד בשבוע. עוברים הלאה כשהמבחן הקטן שבסוף הצעד מצליח, ולא לפי התאריך.</p>
-    <div class="row"><a class="btn go" href={url(`/play/${ins}/1/`)} data-next-step={ins}>לצעד הראשון</a><a class="btn line" href={url('/practice/')}>האימון של היום</a></div><p class="count" data-count-play={ins}></p></div></section>
+    <div class="row"><a class="btn go" href={url(`/play/${ins}/1/`)} data-next-step={ins}>לצעד הראשון</a><a class="btn line" href={url('/practice/')}>האימון של היום</a></div><p class="count" data-count-play={ins}></p><p class="hint only3d">{ins === 'piano' ? 'גם הפסנתר שבציור מנגן. געו בקלידים.' : 'גם הגיטרה שבציור מנגנת. געו במיתרים.'}</p></div></section>
   <div class="paper"><div class="wrap page">
     {STAGES.map((s) => <section class="stagebox"><div class="maphead"><h2>{s.t}</h2><p>{s.d}</p></div><ol class="steplist">{STEPS.filter((x) => x.stage === s.n).map((x) => <li data-lesson={`play-${ins}-${x.n}`}><a href={url(`/play/${ins}/${x.n}/`)}><span class="sn">{x.n}</span><span><b>{x.title}</b><span>{x.big}</span><small>היצירה: {x[ins].ex[2].t}</small></span></a></li>)}</ol></section>)}
     <p><a href={url(`/play/${other}/`)}>{`למסלול ה${ins === 'piano' ? 'גיטרה' : 'פסנתר'}`}</a></p>

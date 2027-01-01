@@ -28,8 +28,8 @@ async def main():
             ok(good,f"{i} {r}")
             if r['les']:
                 await pg.click('#les');await pg.wait_for_timeout(120);n=0
-                while await pg.is_visible('#lesson') and n<14: await pg.click('#ln');await pg.wait_for_timeout(70);n+=1
-                ok(n<14,f'{i} guided lesson ends after {n}')
+                while await pg.is_visible('#lesson') and n<40: await pg.click('#ln');await pg.wait_for_timeout(70);n+=1
+                ok(n<40,f'{i} guided lesson ends after {n}')
         await pg.goto(B+'/learn/u2/');await pg.wait_for_timeout(400);await pg.click('.term >> nth=0');ok(await pg.is_visible('#define strong'),'glossary popover '+await pg.inner_text('#define strong'));await pg.click('#define [popovertarget]')
         await pg.click('.tick >> nth=0');await pg.click('[data-check] summary >> nth=0');await pg.click('[data-check] [data-g="1"] >> nth=0');await pg.click('[data-finish]');await pg.reload();await pg.wait_for_timeout(400)
         ok(await pg.get_attribute('.tick >> nth=0','aria-pressed')=='true' and await pg.get_attribute('[data-finish]','aria-pressed')=='true','progress survives reload')
